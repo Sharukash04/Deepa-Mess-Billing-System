@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deepa Mess - Billing System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        header {
+            background: linear-gradient(135deg, #2c3e50, #4a6491);
+            color: white;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border-bottom: 5px solid #e74c3c;
+        }
+
+        .logo {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            font-size: 2rem;
+        }
+
+        .tagline {
+            font-style: italic;
+            opacity: 0.9;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .dashboard {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .menu-section, .billing-section {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            border: 1px solid #eaeaea;
+        }
+
+        .menu-section {
+            flex: 2;
+            min-width: 300px;
+        }
+
+        .billing-section {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        h2 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        h2 i {
+            color: #e74c3c;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .menu-item {
+            border: 1px solid #eaeaea;
+            border-radius: 8px;
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+            background: white;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 140px;
+        }
+
+        .menu-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+            border-color: #3498db;
+        }
+
+        .item-details {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .item-name {
+            font-weight: bold;
+            color: #2c3e50;
+            font-size: 1.1rem;
+        }
+
+        .item-price {
+            color: #e74c3c;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .quantity-selector {
+            display: flex;
+            align-items: center;
+            margin-top: 10px;
+            justify-content: space-between;
+        }
+
+        .quantity-btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .quantity-btn:hover {
+            background: #2980b9;
+        }
+
+        .quantity-input {
+            width: 50px;
+            text-align: center;
+            margin: 0 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 5px;
+            font-weight: bold;
+        }
+
+        .billing-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        .billing-table th, .billing-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .billing-table th {
+            background-color: #f8f9fa;
+            color: #2c3e50;
+        }
+
+        .total-row {
+            font-weight: bold;
+            background-color: #f8f9fa;
+            font-size: 1.1rem;
+        }
+
+        .total-amount {
+            color: #e74c3c;
+            font-size: 1.2rem;
+        }
+
+        .payment-options {
+            margin: 20px 0;
+        }
+
+        .payment-option {
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+
+        .payment-option input {
+            margin-right: 10px;
+        }
+
+        .qrcode-container {
+            text-align: center;
+            margin: 20px 0;
+            display: none;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .qrcode-container img {
+            max-width: 200px;
+            border: 1px solid #ddd;
+            padding: 10px;
+            border-radius: 5px;
+            background: white;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            background-color: #3498db;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+
+        .btn-success {
+            background-color: #2ecc71;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+
+        .btn-danger {
+            background-color: #e74c3c;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+
+        .reports-section {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            margin-top: 30px;
+            border: 1px solid #eaeaea;
+        }
+
+        .report-tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #eee;
+            flex-wrap: wrap;
+        }
+
+        .report-tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .report-tab.active {
+            border-bottom: 3px solid #3498db;
+            color: #3498db;
+            font-weight: bold;
+        }
+
+        .report-tab:hover {
+            background: #f8f9fa;
+        }
+
+        .report-content {
+            min-height: 200px;
+        }
+
+        .report-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .report-total {
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: #2c3e50;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 2px solid #eee;
+        }
+
+        .empty-bill {
+            text-align: center;
+            padding: 20px;
+            color: #7f8c8d;
+            font-style: italic;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard {
+                flex-direction: column;
+            }
+            
+            .menu-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 5px;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 1000;
+            display: none;
+        }
+
+        .notification.success {
+            background: #2ecc71;
+        }
+
+        .notification.error {
+            background: #e74c3c;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <i class="fas fa-utensils logo-icon"></i>
+            <h1>Deepa Mess</h1>
+        </div>
+        <p class="tagline">Authentic South Indian Delights</p>
+    </header>
+
+    <div class="container">
+        <div class="dashboard">
+            <div class="menu-section">
+                <h2><i class="fas fa-utensils"></i> Our Menu</h2>
+                <div class="menu-grid" id="menuGrid">
+                    <!-- Menu items will be populated by JavaScript -->
+                </div>
+            </div>
+
+            <div class="billing-section">
+                <h2><i class="fas fa-receipt"></i> Current Bill</h2>
+                <table class="billing-table" id="billTable">
+                    <thead>
+                        <tr>
+                            <th>Item</th>
+                            <th>Qty</th>
+                            <th>Price</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody id="billItems">
+                        <tr>
+                            <td colspan="4" class="empty-bill">No items added to bill</td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr class="total-row">
+                            <td colspan="3">Total Amount</td>
+                            <td class="total-amount" id="totalAmount">₹0</td>
+                        </tr>
+                    </tfoot>
+                </table>
+
+                <div class="payment-options">
+                    <h3><i class="fas fa-money-bill-wave"></i> Payment Method</h3>
+                    <div class="payment-option">
+                        <input type="radio" id="cash" name="payment" value="cash" checked>
+                        <label for="cash">Cash</label>
+                    </div>
+                    <div class="payment-option">
+                        <input type="radio" id="online" name="payment" value="online">
+                        <label for="online">Online Payment</label>
+                    </div>
+                </div>
+
+                <div class="qrcode-container" id="qrcodeContainer">
+                    <h3>Scan to Pay</h3>
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=DeepaMessPayment&format=png" alt="QR Code">
+                    <p>Use any UPI app to scan and pay</p>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn btn-primary" id="printBill">
+                        <i class="fas fa-print"></i> Print Bill
+                    </button>
+                    <button class="btn btn-success" id="confirmPayment">
+                        <i class="fas fa-check-circle"></i> Confirm Payment
+                    </button>
+                    <button class="btn btn-danger" id="resetBill">
+                        <i class="fas fa-redo"></i> Reset Bill
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="reports-section">
+            <h2><i class="fas fa-chart-line"></i> Sales Reports</h2>
+            <div class="report-tabs">
+                <div class="report-tab active" data-report="daily">Daily Report</div>
+                <div class="report-tab" data-report="monthly">Monthly Report</div>
+                <div class="report-tab" data-report="yearly">Yearly Report</div>
+            </div>
+            <div class="report-content" id="reportContent">
+                <!-- Report content will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <div class="notification" id="notification"></div>
+
+    <script>
+        // Menu data with prices
+        const menuItems = [
+            { id: 1, name: "Dosa", price: 10 },
+            { id: 2, name: "Pazham Pori", price: 15 },
+            { id: 3, name: "Idlie", price: 20 },
+            { id: 4, name: "Chapatti", price: 10 },
+            { id: 5, name: "Vada", price: 7 },
+            { id: 6, name: "Baji", price: 8 },
+            { id: 7, name: "Tea", price: 10 },
+            { id: 8, name: "Coffee", price: 13 },
+            { id: 9, name: "Boost", price: 15 },
+            { id: 10, name: "Horlicks", price: 15 }
+        ];
+
+        // Initialize variables
+        let billItems = [];
+        let salesData = {
+            daily: { total: 0, items: {} },
+            monthly: { total: 0, items: {} },
+            yearly: { total: 0, items: {} }
+        };
+
+        // DOM elements
+        const menuGrid = document.getElementById('menuGrid');
+        const billItemsContainer = document.getElementById('billItems');
+        const totalAmountElement = document.getElementById('totalAmount');
+        const qrcodeContainer = document.getElementById('qrcodeContainer');
+        const printBillBtn = document.getElementById('printBill');
+        const confirmPaymentBtn = document.getElementById('confirmPayment');
+        const resetBillBtn = document.getElementById('resetBill');
+        const reportContent = document.getElementById('reportContent');
+        const reportTabs = document.querySelectorAll('.report-tab');
+        const paymentOptions = document.querySelectorAll('input[name="payment"]');
+        const notification = document.getElementById('notification');
+
+        // Initialize the application
+        function init() {
+            renderMenu();
+            updateBill();
+            loadSalesData();
+            showReport('daily');
+            
+            // Event listeners
+            printBillBtn.addEventListener('click', printBill);
+            confirmPaymentBtn.addEventListener('click', confirmPayment);
+            resetBillBtn.addEventListener('click', resetBill);
+            
+            paymentOptions.forEach(option => {
+                option.addEventListener('change', toggleQRCode);
+            });
+            
+            reportTabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    reportTabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    showReport(tab.dataset.report);
+                });
+            });
+        }
+
+        // Render menu items
+        function renderMenu() {
+            menuGrid.innerHTML = '';
+            menuItems.forEach(item => {
+                const menuItemElement = document.createElement('div');
+                menuItemElement.className = 'menu-item';
+                menuItemElement.innerHTML = `
+                    <div class="item-details">
+                        <div class="item-name">${item.name}</div>
+                        <div class="item-price">₹${item.price}</div>
+                    </div>
+                    <div class="quantity-selector">
+                        <button class="quantity-btn minus" data-id="${item.id}">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                        <input type="number" class="quantity-input" id="qty-${item.id}" value="0" min="0">
+                        <button class="quantity-btn plus" data-id="${item.id}">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+                `;
+                menuGrid.appendChild(menuItemElement);
+                
+                // Add event listeners for quantity buttons
+                const minusBtn = menuItemElement.querySelector('.minus');
+                const plusBtn = menuItemElement.querySelector('.plus');
+                const quantityInput = menuItemElement.querySelector('.quantity-input');
+                
+                minusBtn.addEventListener('click', () => {
+                    let currentValue = parseInt(quantityInput.value);
+                    if (currentValue > 0) {
+                        quantityInput.value = currentValue - 1;
+                        updateBillItem(item.id, currentValue - 1);
+                    }
+                });
+                
+                plusBtn.addEventListener('click', () => {
+                    let currentValue = parseInt(quantityInput.value);
+                    quantityInput.value = currentValue + 1;
+                    updateBillItem(item.id, currentValue + 1);
+                });
+                
+                quantityInput.addEventListener('change', () => {
+                    updateBillItem(item.id, parseInt(quantityInput.value) || 0);
+                });
+            });
+        }
+
+        // Update bill item
+        function updateBillItem(itemId, quantity) {
+            const existingItemIndex = billItems.findIndex(item => item.id === itemId);
+            
+            if (quantity > 0) {
+                if (existingItemIndex !== -1) {
+                    billItems[existingItemIndex].quantity = quantity;
+                    billItems[existingItemIndex].amount = billItems[existingItemIndex].price * quantity;
+                } else {
+                    const menuItem = menuItems.find(item => item.id === itemId);
+                    billItems.push({
+                        id: menuItem.id,
+                        name: menuItem.name,
+                        price: menuItem.price,
+                        quantity: quantity,
+                        amount: menuItem.price * quantity
+                    });
+                }
+            } else {
+                if (existingItemIndex !== -1) {
+                    billItems.splice(existingItemIndex, 1);
+                }
+            }
+            
+            updateBill();
+        }
+
+        // Update bill display
+        function updateBill() {
+            billItemsContainer.innerHTML = '';
+            let total = 0;
+            
+            if (billItems.length === 0) {
+                billItemsContainer.innerHTML = `
+                    <tr>
+                        <td colspan="4" class="empty-bill">No items added to bill</td>
+                    </tr>
+                `;
+            } else {
+                billItems.forEach(item => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${item.name}</td>
+                        <td>${item.quantity}</td>
+                        <td>₹${item.price}</td>
+                        <td>₹${item.amount}</td>
+                    `;
+                    billItemsContainer.appendChild(row);
+                    total += item.amount;
+                });
+            }
+            
+            totalAmountElement.textContent = `₹${total}`;
+        }
+
+        // Toggle QR code based on payment method
+        function toggleQRCode() {
+            const onlinePayment = document.getElementById('online').checked;
+            qrcodeContainer.style.display = onlinePayment ? 'block' : 'none';
+        }
+
+        // Show notification
+        function showNotification(message, type) {
+            notification.textContent = message;
+            notification.className = `notification ${type}`;
+            notification.style.display = 'block';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+
+        // Print bill
+        function printBill() {
+            if (billItems.length === 0) {
+                showNotification('No items in the bill to print!', 'error');
+                return;
+            }
+            
+            const printWindow = window.open('', '_blank');
+            const billContent = `
+                <html>
+                <head>
+                    <title>Deepa Mess - Bill</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; margin: 20px; }
+                        h1 { text-align: center; color: #2c3e50; }
+                        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+                        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+                        th { background-color: #f2f2f2; }
+                        .total { font-weight: bold; }
+                        @media print {
+                            body { margin: 0; }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <h1>Deepa Mess</h1>
+                    <h2>Bill Receipt</h2>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>Qty</th>
+                                <th>Price</th>
+                                <th>Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${billItems.map(item => `
+                                <tr>
+                                    <td>${item.name}</td>
+                                    <td>${item.quantity}</td>
+                                    <td>₹${item.price}</td>
+                                    <td>₹${item.amount}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                        <tfoot>
+                            <tr class="total">
+                                <td colspan="3">Total</td>
+                                <td>₹${totalAmountElement.textContent.replace('₹', '')}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                    <p>Payment Method: ${document.querySelector('input[name="payment"]:checked').value}</p>
+                    <p>Thank you for visiting Deepa Mess!</p>
+                </body>
+                </html>
+            `;
+            
+            printWindow.document.write(billContent);
+            printWindow.document.close();
+            printWindow.print();
+            
+            showNotification('Bill printed successfully!', 'success');
+        }
+
+        // Confirm payment
+        function confirmPayment() {
+            if (billItems.length === 0) {
+                showNotification('No items in the bill to pay for!', 'error');
+                return;
+            }
+            
+            const total = parseInt(totalAmountElement.textContent.replace('₹', ''));
+            const paymentMethod = document.querySelector('input[name="payment"]:checked').value;
+            
+            // Update sales data
+            updateSalesData(total);
+            
+            // Show confirmation
+            showNotification(`Payment of ₹${total} confirmed via ${paymentMethod}. Thank you!`, 'success');
+            
+            // Reset bill
+            resetBill();
+        }
+
+        // Reset bill
+        function resetBill() {
+            billItems = [];
+            updateBill();
+            
+            // Reset all quantity inputs
+            document.querySelectorAll('.quantity-input').forEach(input => {
+                input.value = 0;
+            });
+            
+            // Reset payment method to cash
+            document.getElementById('cash').checked = true;
+            qrcodeContainer.style.display = 'none';
+            
+            showNotification('Bill has been reset', 'success');
+        }
+
+        // Update sales data
+        function updateSalesData(amount) {
+            const today = new Date().toISOString().split('T')[0];
+            const month = new Date().toISOString().substring(0, 7);
+            const year = new Date().getFullYear().toString();
+            
+            // Update daily sales
+            if (!salesData.daily.items[today]) {
+                salesData.daily.items[today] = 0;
+            }
+            salesData.daily.items[today] += amount;
+            salesData.daily.total += amount;
+            
+            // Update monthly sales
+            if (!salesData.monthly.items[month]) {
+                salesData.monthly.items[month] = 0;
+            }
+            salesData.monthly.items[month] += amount;
+            salesData.monthly.total += amount;
+            
+            // Update yearly sales
+            if (!salesData.yearly.items[year]) {
+                salesData.yearly.items[year] = 0;
+            }
+            salesData.yearly.items[year] += amount;
+            salesData.yearly.total += amount;
+            
+            // Save to localStorage
+            saveSalesData();
+            
+            // Update current report view
+            const activeTab = document.querySelector('.report-tab.active');
+            showReport(activeTab.dataset.report);
+        }
+
+        // Load sales data from localStorage
+        function loadSalesData() {
+            const savedData = localStorage.getItem('deepaMessSalesData');
+            if (savedData) {
+                salesData = JSON.parse(savedData);
+            }
+        }
+
+        // Save sales data to localStorage
+        function saveSalesData() {
+            localStorage.setItem('deepaMessSalesData', JSON.stringify(salesData));
+        }
+
+        // Show report
+        function showReport(type) {
+            let content = '';
+            
+            if (type === 'daily') {
+                content = '<h3>Daily Sales Report</h3>';
+                if (Object.keys(salesData.daily.items).length === 0) {
+                    content += '<p>No sales data available for today.</p>';
+                } else {
+                    Object.entries(salesData.daily.items).forEach(([date, amount]) => {
+                        content += `
+                            <div class="report-item">
+                                <span>${date}</span>
+                                <span>₹${amount}</span>
+                            </div>
+                        `;
+                    });
+                    content += `
+                        <div class="report-total">
+                            <span>Total</span>
+                            <span>₹${salesData.daily.total}</span>
+                        </div>
+                    `;
+                }
+            } else if (type === 'monthly') {
+                content = '<h3>Monthly Sales Report</h3>';
+                if (Object.keys(salesData.monthly.items).length === 0) {
+                    content += '<p>No monthly sales data available.</p>';
+                } else {
+                    Object.entries(salesData.monthly.items).forEach(([month, amount]) => {
+                        content += `
+                            <div class="report-item">
+                                <span>${month}</span>
+                                <span>₹${amount}</span>
+                            </div>
+                        `;
+                    });
+                    content += `
+                        <div class="report-total">
+                            <span>Total</span>
+                            <span>₹${salesData.monthly.total}</span>
+                        </div>
+                    `;
+                }
+            } else if (type === 'yearly') {
+                content = '<h3>Yearly Sales Report</h3>';
+                if (Object.keys(salesData.yearly.items).length === 0) {
+                    content += '<p>No yearly sales data available.</p>';
+                } else {
+                    Object.entries(salesData.yearly.items).forEach(([year, amount]) => {
+                        content += `
+                            <div class="report-item">
+                                <span>${year}</span>
+                                <span>₹${amount}</span>
+                            </div>
+                        `;
+                    });
+                    content += `
+                        <div class="report-total">
+                            <span>Total</span>
+                            <span>₹${salesData.yearly.total}</span>
+                        </div>
+                    `;
+                }
+            }
+            
+            reportContent.innerHTML = content;
+        }
+
+        // Initialize the application when DOM is loaded
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
